@@ -1,0 +1,23 @@
+# Personal working notes (read by local dashboard, not for the repo)
+TODO.md
+LOG.md
+CLAUDE.md
+AGENTS.md
+
+# All local-only project material, under one umbrella (anchored so it can never match a folder of the same name inside src/)
+/_local/
+
+# AI tooling state
+.claude
+.omc
+.superpowers
+.mcp.json
+
+# Build output and caches
+dist
+.cache
+
+# Secrets, dependencies, system files
+.env
+node_modules
+.DS_Store
