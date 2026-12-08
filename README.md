@@ -17,4 +17,12 @@ Planning and setup, December 2026. The aim is a first version live for stage 1 o
 
 ## Running it
 
-Not built yet. The Eventor API key goes in `.env` as `EVENTOR_API_KEY` and must never reach the browser or the repository.
+The Eventor API key goes in `.env` as `EVENTOR_API_KEY` and must never reach the browser or the repository.
+
+Fetch the stages listed in `data/seasons.json` (Node 24):
+
+```bash
+node scripts/fetch-eventor.mjs
+```
+
+Options: `--season 2027` for one season, `--event 61526` for one stage, `--force` to refetch stages already marked finished. Saved results leave out birth dates and SI card numbers. The site itself is not built yet.

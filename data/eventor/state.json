@@ -1,0 +1,112 @@
+{
+  "56417": {
+    "season": "2026",
+    "stage": "E7",
+    "date": "2026-02-15",
+    "organiser": "Ringsjö OK",
+    "official": true,
+    "hasPoints": true,
+    "lastChanged": "2026-10-08",
+    "finished": true
+  },
+  "57024": {
+    "season": "2026",
+    "stage": "E1",
+    "date": "2026-01-04",
+    "organiser": "Lunds OK",
+    "official": true,
+    "hasPoints": true,
+    "lastChanged": "2026-10-08",
+    "finished": true
+  },
+  "57129": {
+    "season": "2026",
+    "stage": "E3",
+    "date": "2026-01-18",
+    "organiser": "Eslövs FK",
+    "official": true,
+    "hasPoints": true,
+    "lastChanged": "2026-01-18",
+    "finished": true
+  },
+  "57149": {
+    "season": "2026",
+    "stage": "E2",
+    "date": "2026-01-11",
+    "organiser": "OK Silva",
+    "official": true,
+    "hasPoints": true,
+    "lastChanged": "2026-01-11",
+    "finished": true
+  },
+  "57248": {
+    "season": "2026",
+    "stage": "E4",
+    "date": "2026-01-25",
+    "organiser": "OK Kontinent",
+    "official": true,
+    "hasPoints": true,
+    "lastChanged": "2026-02-12",
+    "finished": true
+  },
+  "57257": {
+    "season": "2026",
+    "stage": "E5",
+    "date": "2026-02-01",
+    "organiser": "Malmö OK",
+    "official": true,
+    "hasPoints": true,
+    "lastChanged": "2026-02-01",
+    "finished": true
+  },
+  "57461": {
+    "season": "2026",
+    "stage": "E6",
+    "date": "2026-02-22",
+    "organiser": "Frosta OK",
+    "official": true,
+    "hasPoints": true,
+    "lastChanged": "2026-02-22",
+    "finished": true
+  },
+  "61373": {
+    "season": "2027",
+    "stage": "E4",
+    "date": "2027-01-24",
+    "organiser": "Eslövs FK",
+    "official": false,
+    "hasPoints": false,
+    "lastChanged": "2026-11-21",
+    "finished": false
+  },
+  "61526": {
+    "season": "2027",
+    "stage": "E1",
+    "date": "2027-01-03",
+    "organiser": "Lunds OK",
+    "official": false,
+    "hasPoints": false,
+    "lastChanged": "2026-12-01",
+    "finished": false
+  },
+  "61554": {
+    "season": "2027",
+    "stage": "E2",
+    "date": "2027-01-10",
+    "organiser": "Ringsjö OK",
+    "official": false,
+    "hasPoints": false,
+    "lastChanged": "2026-12-04",
+    "finished": false
+  },
+  "61589": {
+    "season": "2027",
+    "stage": "E5",
+    "date": "2027-01-31",
+    "organiser": "OK Kontinent",
+    "official": false,
+    "hasPoints": false,
+    "lastChanged": "2026-12-08",
+    "finished": false
+  }
+}
