@@ -1,0 +1,17 @@
+{
+  "2026": [
+    { "stage": "E1", "eventId": 57024 },
+    { "stage": "E2", "eventId": 57149 },
+    { "stage": "E3", "eventId": 57129 },
+    { "stage": "E4", "eventId": 57248 },
+    { "stage": "E5", "eventId": 57257 },
+    { "stage": "E7", "eventId": 56417 },
+    { "stage": "E6", "eventId": 57461 }
+  ],
+  "2027": [
+    { "stage": "E1", "eventId": 61526 },
+    { "stage": "E2", "eventId": 61554 },
+    { "stage": "E4", "eventId": 61373 },
+    { "stage": "E5", "eventId": 61589 }
+  ]
+}
