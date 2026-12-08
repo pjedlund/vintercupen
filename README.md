@@ -25,4 +25,22 @@ Fetch the stages listed in `data/seasons.json` (Node 24):
 node scripts/fetch-eventor.mjs
 ```
 
-Options: `--season 2027` for one season, `--event 61526` for one stage, `--force` to refetch stages already marked finished. Saved results leave out birth dates and SI card numbers. The site itself is not built yet.
+Options: `--season 2027` for one season, `--event 61526` for one stage, `--force` to refetch stages already marked finished. Saved results leave out birth dates and SI card numbers.
+
+Build and preview the site (after `npm ci`):
+
+```bash
+npm start
+```
+
+```bash
+npm run build
+```
+
+```bash
+npm run test:unit
+```
+
+The pages are made from the saved files by `src/_data/results.js`: a season page per year (`/2026/`) with the standings per class, and a page per stage (`/2026/e1/`) with points per loop. How the series total is counted (all stages or the best few) is set in `src/_data/series.js`.
+
+The site's code is a copy of the code behind johanedlund.se (JEDEE), trimmed to what this site needs, with its look in `src/_includes/themes/vintercupen/`. JEDEE is built on Eleventy Excellent by Lene Saile; the notices are in `credits.txt`. On Cloudflare Pages the build command is `npm run build` and the output folder is `dist`; the headers come from `src/common/_headers.njk`.

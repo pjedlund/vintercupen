@@ -1,0 +1,121 @@
+---
+layout: base
+schema: BlogPosting
+---
+
+<div class="region" style="--region-space-top: var(--space-xl-2xl)">
+  <article class="wrapper flow prose h-entry">
+    {# A live show, DJ set or broadcast gets a subtitle saying what it is, where and when ("DJ set · Slottsskogen, Gothenburg · 14 August 2026"); a front-matter subtitle wins. #}
+    {% set kindLabels = {"live": words.kindLive, "dj-set": words.kindDjSet, "radio": words.kindRadio} %}
+    {% set placeLine = [(place if place != title else ""), region] | select | join(", ") %}
+    {% set eventDay = (eventDate | formatDate(words.dateLong)) if eventDate else "" %}
+    {% if not subtitle and kindLabels[jamKind] %}
+      {% set subtitle = [kindLabels[jamKind], (station if (station and station != title) else ""), placeLine, eventDay] | select | join(" · ") %}
+    {% endif %}
+    {# A classical jam is headed by the work and its breadcrumb names the composer, so the subtitle names who plays it: "Tonhalle-Orchester Zürich · Paavo Järvi". #}
+    {% if not subtitle and composer %}
+      {% set performers = ([artist] if artist is string else (artist or [])) | unwikilink | join(", ") %}
+      {% set conductors = ([conductor] if conductor is string else (conductor or [])) | unwikilink | join(", ") %}
+      {% set arrangers = ([arranger] if arranger is string else (arranger or [])) | unwikilink | join(", ") %}
+      {% set subtitle = [performers, conductors, ((words.arrangedBy + " " + arrangers) if arrangers else "")] | select | join(" · ") %}
+    {% endif %}
+    {% include 'partials/entry-header.njk' %}
+
+    {# Optional embedded performance (e.g. an archived This Is My Jam YouTube link). Reuses the shipped custom-youtube WebC component, which renders here because the WebC plugin runs with useTransform:true (same pattern as video.njk). #}
+    {% if youtubeSlug %}
+      {# One slug or a list of them; a bare {% for %} over a string would walk it character by character, same as `genre` below. #}
+      {% set slugs = [youtubeSlug] if youtubeSlug is string else youtubeSlug %}
+      {% for slug in slugs %}
+        <custom-youtube @slug="{{ slug }}" @poster="{{ slug | youtubePoster }}" @label="{{ slug | youtubeTitle(title) }}"></custom-youtube>
+      {% endfor %}
+    {% endif %}
+
+    {% if source %}<data hidden class="u-listen-of" value="{{ source }}"></data>{% endif %}
+
+    <div class="e-content | wrapper-pass flow">
+      {{ content | safe }}
+    </div>
+
+    {# The post ends with the cover (always square for a jam) beside the music's details, in the order films and books use: who, what it belongs to, when, then links back to the source. #}
+    {% from 'partials/meta-row.njk' import metaRow, siteName %}
+    {% set isClassical = composer or conductor or work or arranger %}
+    {% set soloArtist = artist is string or artist | length == 1 %}
+    {% if isClassical %}
+      {% set artistLabel = words.performer if soloArtist else words.performers %}
+    {% else %}
+      {% set artistLabel = words.artist if soloArtist else words.artists %}
+    {% endif %}
+    {% set detailsLabels = {"album": words.albumDetails, "track": words.trackDetails, "live": words.liveDetails, "dj-set": words.djSetDetails, "radio": words.radioDetails} %}
+    {# An album.link / song.link source is the "other services" page itself, so it gets that button instead of "Listen on"; a YouTube source is already embedded above, so it gets none. #}
+    {% set sourceHost = source | hostname %}
+    {% set servicesUrl = source if sourceHost in ["album.link", "song.link"] else odesliUrl %}
+    {% set viewUrl = "" if (sourceHost in ["album.link", "song.link"] or (youtubeSlug and sourceHost in ["youtube.com", "m.youtube.com", "youtu.be"])) else source %}
+    {% set hasDetails = artist or isClassical or album or year or placeLine or station or eventDay or favoriteTrack or genre or viewUrl or servicesUrl %}
+    {% if cover or hasDetails %}
+      <div class="cover-meta | popout{% if cover and hasDetails %} sidebar{% endif %}">
+        {% if cover %}
+          {% set coverAltLabel = words.coverFor %}
+          {% set coverShape = "square" %}
+          {% include 'partials/post-cover.njk' %}
+        {% endif %}
+        {% if hasDetails %}
+          <section class="media-meta | flow" aria-label="{{ detailsLabels[jamKind] }}">
+            <dl>
+              {{ metaRow(words.composer, composer) }}
+              {# ⚠ Works go one per line: their names carry commas ("Ayres for the Violin, Book 1"), so a comma-joined list can't be read. #}
+              {{ metaRow(words.work, work, "<br>") }}
+              {{ metaRow(words.arrangement, arranger) }}
+              {{ metaRow(words.conductor, conductor) }}
+              {{ metaRow(artistLabel, artist) }}
+              {{ metaRow(words.album, album) }}
+              {# A row that only repeats the heading is left out: a set is titled by its venue, a radio jam may be titled by its station. #}
+              {{ metaRow(words.place, placeLine) }}
+              {{ metaRow(words.station, station if station != title else "") }}
+              {# A set, show or broadcast is dated by when it happened (its year if that's all there is); a record by its release year. #}
+              {% if kindLabels[jamKind] %}
+                {{ metaRow(words.aired if jamKind == "radio" else words.performed, eventDay or year) }}
+              {% else %}
+                {{ metaRow(words.released, year) }}
+              {% endif %}
+              {% if favoriteTrack and favoriteTrack != title %}
+                <dt>{{ words.favoriteTrack }}</dt><dd>{% if favoriteTrackUrl %}<a href="{{ favoriteTrackUrl }}">{{ favoriteTrack }}</a>{% else %}{{ favoriteTrack }}{% endif %}</dd>
+              {% endif %}
+            </dl>
+            {# Genre chips link into /jams/genres/, slugged the same way genreList groups them so a chip can't point at a missing page. #}
+            {% if genre %}
+              {# ⚠ A clipper property typed `text` gives one string, which a bare {% for %} walks character by character. #}
+              {% set genres = [genre] if genre is string else genre %}
+              <ul class="cluster gutter-s" role="list">
+                {% for name in genres | unwikilink %}
+                  <li>
+                    <a href="/jams/genres/{{ name | slugify }}/" class="button" data-small-button>{{ name }}</a>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            {% if viewUrl or servicesUrl %}
+              <p class="cluster gutter-xs-s">
+                {% if viewUrl %}<a class="button" data-small-button href="{{ viewUrl }}">{{ words.watchOn if (viewUrl | hostname) in ["youtube.com", "m.youtube.com", "youtu.be"] else words.listenOn }} {{ siteName(viewUrl) }}</a>{% endif %}
+                {% if servicesUrl %}<a class="button" data-small-button href="{{ servicesUrl }}">{{ words.otherServices }}</a>{% endif %}
+              </p>
+            {% endif %}
+          </section>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% include 'partials/backlinks.njk' %}
+    {% include 'partials/entry-footer.njk' %}
+    {% include 'partials/hidden-author.njk' %}
+  </article>
+
+  {# This Is My Jam likes + comments (recovered from the Internet Archive) — OUTSIDE the h-entry root, like received webmentions, so the h-cite cards don't nest as children of the entry. Bare include, interlinker-safe. Renders nothing when the jam has no recovered social data. #}
+  {% include 'partials/jam-social.njk' %}
+</div>
+
+{%- css "local" -%}
+  {%- include 'css/post.css' -%}
+  {%- include 'css/cover.css' -%}
+  {%- include 'css/webmentions.css' -%}
+  {%- include 'css/media-meta.css' -%}
+{%- endcss -%}

@@ -1,0 +1,105 @@
+/*
+RESULTS
+Result and standings tables, on top of table.css: compact cells, and place and name both pinned while the stage columns scroll.
+Reference: https://adrianroselli.com/2020/11/under-engineered-responsive-tables.html
+*/
+
+/* ⚠ Two classes on purpose: base.njk adds table.css after this file, so a single-class rule here would lose to .table-wrapper. */
+.table-wrapper.results {
+  --results-rank-width: 2.75rem;
+  --results-name-width: clamp(9rem, 40vw, 16rem);
+  --results-club-size: var(--size-step-min-2);
+  --results-muted: var(--color-text-muted);
+  --table-edge-padding: var(--space-xs);
+  --table-cell-padding-inline: var(--space-xs);
+  --table-stripe: color-mix(in oklab, var(--color-text) 4%, transparent);
+  --table-font-size: var(--size-step-min-1); /* smaller than table.css's default: a standings row has up to eight numbers beside the name */
+}
+
+/* No side frame: with two pinned columns it scrolls out from under them and shows as a stray line at the left edge. */
+.results table {
+  inline-size: max-content;
+  min-inline-size: 100%;
+  border-inline: none;
+}
+
+.results :is(th, td) {
+  white-space: nowrap;
+}
+
+.results [data-column='rank'] {
+  inline-size: var(--results-rank-width);
+  min-inline-size: var(--results-rank-width);
+  box-sizing: border-box;
+}
+
+/* table.css pins the first column (place); the name is pinned right after it. ⚠ A sticky cell needs a background of its own. */
+.results [data-column='name'] {
+  position: sticky;
+  inset-inline-start: var(--results-rank-width);
+  min-inline-size: var(--results-name-width);
+  max-inline-size: var(--results-name-width);
+  white-space: normal;
+  background-color: var(--table-bg);
+  box-shadow: inset calc(var(--border-thickness) * -1) 0 var(--table-rule-color); /* a sticky cell's border slides away, so the edge is a shadow */
+}
+
+.results td[data-column='rank'] {
+  background-color: var(--table-bg);
+}
+
+.results thead [data-column] {
+  background: var(--table-head-bg);
+}
+
+.results tbody th {
+  font-weight: var(--font-regular);
+}
+
+.results [data-column='total'] {
+  font-weight: var(--font-bold);
+}
+
+.results tbody th small {
+  display: block;
+  font-size: var(--results-club-size);
+  color: var(--results-muted);
+}
+
+.results abbr {
+  text-decoration: none;
+}
+
+.results :is([data-counted='false'], [data-status]) {
+  color: var(--results-muted);
+}
+
+.results [data-counted='false']::before {
+  content: '(';
+}
+
+.results [data-counted='false']::after {
+  content: ')';
+}
+
+.results-mark {
+  margin-inline-start: var(--space-3xs);
+  text-decoration: none;
+}
+
+.results-details summary {
+  cursor: pointer;
+}
+
+.results-details summary h3 {
+  display: inline;
+}
+
+.results-details[open] summary {
+  margin-block-end: var(--space-s);
+}
+
+.results-note {
+  font-size: var(--size-step-min-1);
+  color: var(--color-text-muted);
+}

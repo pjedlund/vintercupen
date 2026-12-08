@@ -1,0 +1,42 @@
+identity:
+  name: Vintercupen
+  email: ''
+  website: https://vintercupen.mok.nu
+  tagline: Resultat och sammanställning för Sydvästra kretsens vinterserie i orientering i Skåne.
+  description: Resultat och sammanställning för Vintercupen, Sydvästra kretsens vinterserie i orientering i Skåne.
+  ogAlt: Vintercupen, resultat och sammanställning
+profiles: {}
+site:
+  lang: sv
+  locale: sv_SE
+  type: Organization
+theme: vintercupen
+postTypes: []
+switches:
+  breadcrumb: false
+  nameReveal: false
+  easteregg: false
+  viewRepo: false
+  dateLinks: false
+  header: true
+  mainNav: true
+  themeToggle: true
+  accentPicker: false
+  footer: true
+  shortcuts: false
+  tooltips: false
+  devGrid: false
+  serviceWorker: false
+  pullToRefresh: false
+  feeds: false
+  webmentions: false
+  micropub: false
+  relMe: false
+  hideFeatured: false
+  hideNav: false
+  noindexSite: false
+wiki:
+  visibility: private
+search:
+  enabled: false
+  types: []

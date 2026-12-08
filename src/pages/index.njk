@@ -1,0 +1,22 @@
+---
+layout: pageIndex
+permalink: /index.html
+title: 'Vintercupen'
+description: 'Resultat och sammanställning för Vintercupen, Sydvästra kretsens vinterserie i orientering i Skåne.'
+---
+
+<p class="lead">Sydvästra kretsens vinterserie i orientering: åtta söndagar i januari och februari, varje gång hos en ny klubb i Skåne.</p>
+
+<h2 id="seasons">Säsonger</h2>
+<ul role="list">
+  {% for season in results.seasons %}
+    <li>
+      <a href="{{ season.url }}">Vintercupen {{ season.year }}</a>:
+      {% if season.stagesRun == 0 %}
+        {{ season.stages.length }} deltävlingar inlagda, inga resultat än.
+      {% else %}
+        sammanställning efter {{ season.stagesRun }} av {{ season.stages.length }} deltävlingar.
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>

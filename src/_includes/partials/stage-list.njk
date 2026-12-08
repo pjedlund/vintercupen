@@ -1,0 +1,12 @@
+{#- Expects `season`. The season's stages in date order, with their status. -#}
+<ol class="flow" role="list" style="--flow-space: var(--space-2xs)">
+  {% for stage in season.stages %}
+    <li>
+      <a href="{{ stage.url }}"><strong>{{ stage.label }}</strong> {{ stage.organiser }}</a>,
+      <time datetime="{{ stage.date }}">{{ stage.dateLabel }}</time>
+      {%- if stage.status == 'upcoming' %}. Inte körd än.
+      {%- elif stage.status == 'no-points' %}. Tiderna finns, poängen är inte inlagda än.
+      {%- endif %}
+    </li>
+  {% endfor %}
+</ol>

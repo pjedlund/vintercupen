@@ -1,0 +1,11 @@
+# Obsidian vault tooling is never part of the site; this also covers the tracked clipper/ templates, which .gitignore doesn't hide.
+src/_obsidian/
+
+# The wiki's figure sources (mockup pages and their scripts) are tracked, but never pages.
+src/wiki/_sources/
+
+# Design system sources — previews and guideline docs assembled into _local/claude-design-system/ by build-design-system.js, never pages.
+src/_includes/themes/*/design-system/
+
+# Review rules for /code-review, never pages.
+src/**/REVIEW.md

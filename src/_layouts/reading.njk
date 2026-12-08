@@ -1,0 +1,71 @@
+---
+layout: base
+schema: BlogPosting
+---
+
+<div class="region" style="--region-space-top: var(--space-xl-2xl)">
+  <article class="wrapper flow prose h-entry">
+    {% include 'partials/entry-header.njk' %}
+
+    {% if link %}<data hidden class="u-read-of" value="{{ link }}"></data>{% endif %}
+
+    <div class="e-content | wrapper-pass flow">
+      {{ content | safe }}
+    </div>
+
+    {# The post ends with the cover beside the book's details and links back to the source. #}
+    {% from 'partials/meta-row.njk' import metaRow, siteName %}
+    {# ⚠ Some clips put a library catalogue number in isbn13 ("IOWA:3185…"); only a real 13-digit ISBN shows. #}
+    {% set isbn = isbn13 if (isbn13 and r/^\d{13}$/.test(isbn13 | string)) else "" %}
+    {% set numberLocale = "sv" if lang == "sv" else "en" %}
+    {% if totalPage %}
+      {% set bookLength = words.pagesCount | replace('{count}', totalPage) %}
+    {% elif wordCount %}
+      {% set wordTotal = wordCount | int %}
+      {% set bookLength = words.wordsCount | replace('{count}', wordTotal.toLocaleString(numberLocale)) %}
+    {% endif %}
+    {# ⚠ YAML reads a full publishDate (2014-08-28) as a date object; only its year is shown. #}
+    {% set publishedYear = publishDate.getFullYear() if (publishDate and publishDate.getFullYear) else publishDate %}
+    {% set publishedLine = [publisher, publishedYear] | select | join(", ") %}
+    {% set hasDetails = author or translator or firstPublished or publishedLine or bookLength or genre or isbn or link or previewLink %}
+    {% if cover or hasDetails %}
+      <div class="cover-meta | popout{% if cover and hasDetails %} sidebar{% endif %}">
+        {% if cover %}
+          {% set coverAltLabel = words.coverFor %}
+          {% include 'partials/post-cover.njk' %}
+        {% endif %}
+        {% if hasDetails %}
+          <section class="media-meta | flow" aria-label="{{ words.bookDetails }}">
+            <dl>
+              {{ metaRow(words.author if (author is string or author | length == 1) else words.authors, author) }}
+              {{ metaRow(words.translator if (translator is string or translator | length == 1) else words.translators, translator) }}
+              {# When the book was first written comes first; the edition's publisher and year then read as Edition. #}
+              {{ metaRow(words.firstPublished, firstPublished) }}
+              {{ metaRow(words.edition if firstPublished else words.published, publishedLine if publishedLine != (firstPublished | string) else "") }}
+              {{ metaRow(words.length, bookLength) }}
+              {{ metaRow(words.genreSingle if (genre is string or genre | length == 1) else words.genrePlural, genre) }}
+              {{ metaRow(words.isbn, isbn) }}
+            </dl>
+            {% if link or previewLink %}
+              <p class="cluster gutter-xs-s">
+                {% if link %}<a class="button" data-small-button href="{{ link }}">{{ words.readOn if (link | hostname) == "standardebooks.org" else words.viewOn }} {{ siteName(link) }}</a>{% endif %}
+                {% set linkSite %}{{ siteName(link) if link }}{% endset %}{% set previewSite %}{{ siteName(previewLink) if previewLink }}{% endset %}
+                {% if previewLink and previewSite != linkSite %}<a class="button" data-small-button href="{{ previewLink }}">{{ words.previewOn }} {{ siteName(previewLink) }}</a>{% endif %}
+              </p>
+            {% endif %}
+          </section>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% include 'partials/backlinks.njk' %}
+    {% include 'partials/entry-footer.njk' %}
+    {% include 'partials/hidden-author.njk' %}
+  </article>
+</div>
+
+{%- css "local" -%}
+  {%- include 'css/post.css' -%}
+  {%- include 'css/cover.css' -%}
+  {%- include 'css/media-meta.css' -%}
+{%- endcss -%}

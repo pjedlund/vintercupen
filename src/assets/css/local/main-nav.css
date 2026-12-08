@@ -1,0 +1,303 @@
+/*
+MAIN NAV — post-type mega-menu
+A "Menu ⌄" button drops a two-column, table-of-contents-style panel of every post type (icon · name · leader dots · count). Progressive enhancement per the nav-accessible skill: plain <a> list → <ul role="list"> → <nav> landmark → JS-injected toggle button. Without JS the panel is a static row of pills.
+
+⚠ The panel colors below (the surface and dots via their lean tokens in variables.css) are mirrored as flat hexes in the theme's tokens/megamenuColors.json, for the design file. `npm run colors` writes them (create-colors.js): change a percentage here, change it there too, then run `npm run figcraft:tokens`.
+*/
+@layer blocks {
+.mainnav {
+  /* The panel is anchored to the full-width header row (.repel.ontop in header.njk), not to .mainnav — that puts it under the theme toggle with equal gutters. Keep .mainnav static so the anchor wins. */
+
+  /* Shared surface for the panel and the open MENU trigger, so the two read as one connected sheet. A lifted version of the page in both themes: in dark, lifted toward white rather than recessed below the page. */
+  --megamenu-surface: var(--color-bg-high);
+}
+
+/* The nav wrapper inherits the body's tall line-height (~36px), so the inline-flex button sits on that oversized baseline instead of the row's optical center. :has() scopes this to the enhanced state; the no-JS list keeps its block layout. */
+.mainnav:has(.menu-toggle) {
+  display: flex;
+  align-items: center;
+}
+
+/* ---------- the disclosure trigger (injected from #menu-template by nav-menu.js) ---------- */
+
+.menu-toggle {
+  --menu-toggle-gap: var(--space-2xs);
+  /* a quiet edge — the MENU label + chevron carry the affordance */
+  --menu-toggle-border-color: var(--color-line-strong);
+  --menu-toggle-color: var(--color-text-muted);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--menu-toggle-gap);
+  padding: var(--space-xs) var(--space-s);
+  background: transparent;
+  color: var(--menu-toggle-color);
+  border: var(--border-thickness) solid var(--menu-toggle-border-color);
+  border-radius: var(--border-radius-medium);
+  font-size: var(--size-step-min-2);
+  font-weight: var(--font-bold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  line-height: var(--leading-flat);
+  cursor: pointer;
+}
+
+.menu-toggle:is(:hover, :focus-visible) {
+  --menu-toggle-border-color: var(--color-text-faint);
+  --menu-toggle-color: var(--color-text-strong);
+}
+
+/* open: fill with the panel surface so trigger and panel read as one sheet */
+.menu-toggle[aria-expanded='true'] {
+  background: var(--megamenu-surface);
+}
+
+.menu-toggle svg {
+  inline-size: 0.9em;
+  block-size: 0.9em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-toggle {
+    transition: color var(--transition-duration) var(--transition-timing);
+  }
+
+  .menu-toggle svg {
+    transition: rotate 0.2s var(--transition-timing, ease);
+  }
+}
+
+/* chevron flips when the panel is open */
+.menu-toggle[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+
+/* ---------- the panel ---------- */
+
+.megamenu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* JS-enhanced: the panel becomes an absolute dropdown under the trigger. This only matches once the button precedes the list, i.e. post-JS. */
+.menu-toggle + .megamenu {
+  --megamenu-bg: var(--megamenu-surface);
+  /* 40rem, or the row on narrow screens; the Grid inside drops to one column on its own. ⚠ Don't size or snap it from 100vw — that counts a classic scrollbar the row doesn't, and pushed the panel off the left edge. */
+  --megamenu-width: min(40rem, 100%);
+
+  position: absolute;
+  /* On the lattice just under the buttons (site-header.css); without round() support, just under the centred buttons. ⚠ Not 100% minus the row's spare height — the lattice header has no breadcrumb padding, and that formula slid the panel over the button. */
+  inset-block-start: var(--site-header-panel-top, calc(100% - var(--space-3xs)));
+  inset-inline-end: 0;
+  z-index: 5;
+
+  display: grid; /* nav-menu.js also sets this inline, to beat the pre-JS display:none */
+  align-items: stretch; /* without this, the cluster's align-items:center leaks in and stops a wrapped row from filling its track */
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  column-gap: var(--space-l);
+  row-gap: 0; /* each row is 1¼ lines tall (below), so the rows sit on the lattice */
+
+  inline-size: var(--megamenu-width);
+  /* Half a line top and bottom keeps the first row on the lattice; the wider inline padding sets the rows off the panel's edge. */
+  padding: var(--line-half, var(--space-s)) var(--space-m);
+  background: var(--megamenu-bg);
+  border-radius: var(--border-radius-medium);
+  /* No resting border — separation is the lighter surface plus the raised shadow (deeper in dark), and forced-colors gets a real edge back. */
+  --megamenu-shadow: var(--shadow-high);
+  box-shadow: var(--megamenu-shadow);
+}
+
+/* Three rows or fewer: one short column instead of two half-empty ones. */
+.menu-toggle + .megamenu:not(:has(> li:nth-child(4))) {
+  --megamenu-width: min(20rem, 100%);
+
+  grid-template-columns: 1fr;
+}
+
+/* forced-colors: drop shadows aren't painted, so give the panel an edge back */
+@media (forced-colors: active) {
+  .menu-toggle + .megamenu {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* closed / open — visibility, not opacity/transform alone, so closed links aren't Tab-focusable (nav-accessible layer 6) */
+.menu-toggle[aria-expanded='false'] + .megamenu {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.menu-toggle[aria-expanded='true'] + .megamenu {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* top-down reveal — gated behind reduced-motion (nav-accessible layer 7) */
+@media (prefers-reduced-motion: no-preference) {
+  .menu-toggle + .megamenu {
+    transform: translateY(-0.5rem);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s linear;
+  }
+
+  .menu-toggle[aria-expanded='true'] + .megamenu {
+    transform: translateY(0);
+  }
+}
+
+.megamenu[data-no-flash] {
+  transition: none;
+}
+
+/* The open panel's rows: 1¼ lattice lines each, so every row starts on a quarter line; the icon 1.2x the text — bigger than it, like the logomark beside the breadcrumb. */
+.menu-toggle + .megamenu a {
+  padding-block: 0;
+  line-height: calc(var(--line, 1.2em) * 1.25);
+}
+
+.menu-toggle + .megamenu a svg {
+  inline-size: 1.35em;
+  block-size: 1.35em;
+}
+
+.megamenu a {
+  --megamenu-row-color: var(--megamenu-count-rest); /* labels rest muted, like the count */
+  --megamenu-icon-rest: var(--megamenu-count-rest); /* ⚠ not currentColor: the link's color fades, so the icon would go orange → bright → muted on mouse-out */
+  --megamenu-icon-color: var(--megamenu-icon-rest);
+  --megamenu-count-rest: var(--color-text-muted);
+  --megamenu-count-color: var(--megamenu-count-rest);
+  --megamenu-dot-color: var(--color-text-faint);
+  --megamenu-row-bg: transparent;
+
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2xs);
+  padding: var(--space-xs) var(--space-s);
+  background: var(--megamenu-row-bg);
+  border-radius: var(--border-radius-medium);
+  color: var(--megamenu-row-color);
+  font-size: var(--size-step-min-1);
+  text-decoration: none;
+}
+
+.megamenu a svg {
+  flex: none;
+  align-self: center; /* icon vertically centered, not sat on the text baseline */
+  inline-size: 0.95em;
+  block-size: 0.95em;
+  margin-inline-end: var(--space-xs); /* extra breathing room before the label */
+  color: var(--megamenu-icon-color);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .megamenu a svg {
+    transition: color 0.2s ease-out; /* matches the link's own fade */
+  }
+}
+
+.megamenu-label {
+  flex: none;
+}
+
+/* Leader dots: an empty flexible spacer whose dotted underline meets the text baseline — the table-of-contents move, pure CSS. */
+.megamenu-dots {
+  flex: 1 1 auto;
+  /* A 1px-tall box, baseline-aligned so its bottom edge lands on the text baseline. Painted as a repeating radial gradient rather than a `dotted` border, whose gap the UA fixes at ~the border width — this way the dots sit on a 6px pitch. */
+  align-self: baseline;
+  block-size: 1px;
+  background-image: radial-gradient(circle, var(--megamenu-dot-color) 0.5px, transparent 0.5px);
+  background-position: 0 100%;
+  background-size: 6px 100%;
+  background-repeat: repeat-x;
+}
+
+.megamenu-count {
+  flex: none;
+  color: var(--megamenu-count-color);
+  font-variant-numeric: tabular-nums;
+}
+
+/* hover / focus: row background lifts, icon → orange, label and count brighten to the normal text color */
+.megamenu a:hover,
+.megamenu a:focus-visible {
+  --megamenu-row-color: var(--color-text);
+  --megamenu-icon-color: var(--color-accent);
+  --megamenu-count-color: var(--color-text);
+  --megamenu-row-bg: color-mix(in oklab, var(--color-text) 2%, var(--color-bg));
+}
+
+/* Own stacking context, so the offset focus ring paints above the neighboring row's background instead of being clipped behind it. The rows are dense enough to overlap. */
+.megamenu a:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+/* current section */
+.megamenu [aria-current='page'],
+.megamenu [data-state='active'] {
+  --megamenu-row-color: var(--color-text);
+  --megamenu-icon-color: var(--color-accent);
+  --megamenu-count-color: var(--color-text);
+  --megamenu-row-bg: color-mix(in oklab, var(--color-text) 2%, var(--color-bg));
+}
+
+/* ---------- no-JS fallback ----------
+   No button is injected, so the <ul> is the first child of .mainnav: a static row of wrapping pills, the nav-accessible pattern's fallback. It takes a row of its own under the breadcrumb, left-aligned, so the two never share a line.
+   The header row is built around a small MENU trigger — it never wraps, and it pins the controls cluster (breadcrumb.css). Both pins have to relax here, or the pill row eats the row and the breadcrumb crushes to "NO".
+   `:has(.mainnav)` is load-bearing: during the soft launch header.njk omits the nav entirely in production, which also means no .menu-toggle. Without this guard the cluster would take a whole line around nothing but the theme toggle. */
+.site-header .repel:has(.mainnav):not(:has(.menu-toggle)) {
+  /* Relaxes the pin breadcrumb.css sets, through repel's own knob. Outweighs .breadcrumb-bar, so the wrap wins either way. */
+  --repel-wrap: wrap;
+}
+
+.site-header .repel > .cluster:has(.mainnav):not(:has(.menu-toggle)) {
+  /* A 100% basis puts the pills on their own line under the breadcrumb. `flex`/`min-inline-size` are plain declarations: they size this element as a flex ITEM of the row, not something cluster owns. */
+  --cluster-wrap: nowrap;
+
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+
+.mainnav:not(:has(.menu-toggle)) {
+  min-inline-size: 0;
+}
+
+.mainnav > .megamenu:first-child {
+  /* The <ul> carries `cluster`, so the pill row IS the composition — only its knobs are set here. (The panel rule below overrides it with `display: grid` in the enhanced state.) */
+  --gutter: var(--space-3xs) var(--space-2xs);
+  --cluster-horizontal-alignment: flex-start;
+  /* Re-assert wrapping: the ancestor rule below sets --cluster-wrap: nowrap and custom properties inherit. */
+  --cluster-wrap: wrap;
+
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Pills: tighter than the panel's index rows, and no leader dots — they only read as leaders when every row shares a width. */
+.mainnav > .megamenu:first-child a {
+  padding: var(--space-3xs) var(--space-2xs);
+}
+
+.mainnav > .megamenu:first-child .megamenu-dots {
+  display: none;
+}
+
+/* Without the leader dots, a bare count runs into the next pill's label; parentheses mark it as the count. */
+.mainnav > .megamenu:first-child .megamenu-count::before {
+  content: '(';
+}
+
+.mainnav > .megamenu:first-child .megamenu-count::after {
+  content: ')';
+}
+}
+
+@layer blocks {
+@supports (width: round(1px, 1px)) {
+  /* ⚠ Its natural height, evened up or down so both edges centred on line 1½ fall on whole pixels; a fractional edge snaps and the frame sits visibly off-centre. */
+  .site-header .menu-toggle {
+    block-size: calc(var(--line) - round(var(--line) - (1em + 2 * var(--space-xs) + 2 * var(--border-thickness)), 2px));
+    padding-block: 0;
+  }
+}
+}

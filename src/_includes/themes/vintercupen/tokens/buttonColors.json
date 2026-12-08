@@ -1,0 +1,37 @@
+{
+  "$type": "color",
+  "$penpotCoreSet": "core/button",
+  "$description": "Button colors for the design file's ten Button variants, synced by npm run figcraft:tokens. They live here, not only in the design file, so the repo stays the source. Two tiers: `core` holds the six plain references, the same in both modes — NOT under the color.* prefix, because the design file's bindings name them button.* ($penpotCoreSet only matters to the frozen Penpot export). `themes` holds the nine genuine color-mix() results from src/assets/css/local/button.css, flattened per theme, so those hexes drift if the palette moves. All still clear AA.",
+  "core": {
+    "button.primary.bg": "{color.accent.500}",
+    "button.secondary.bg": "{color.semantic.blue}",
+    "button.tertiary.text": "{color.text}",
+    "button.ghost.bg": "{color.bg}",
+    "button.ghost.text": "{color.text}",
+    "button.ghost.border": "{color.text}"
+  },
+  "themes": {
+    "light": {
+      "button.default.text": "#E1E3E3",
+      "button.default.bg-hover": "#516769",
+      "button.primary.text": "#eef3f4",
+      "button.primary.bg-hover": "#5693dd",
+      "button.secondary.text": "#e9f0f1",
+      "button.secondary.bg-hover": "#23696f",
+      "button.tertiary.bg": "#cdd7d8",
+      "button.tertiary.bg-hover": "#d1dadb",
+      "button.ghost.bg-hover": "#E7E7E6"
+    },
+    "dark": {
+      "button.default.text": "#212626",
+      "button.default.bg-hover": "#b3b6b7",
+      "button.primary.text": "#eef3f4",
+      "button.primary.bg-hover": "#3f7bc3",
+      "button.secondary.text": "#e9f0f1",
+      "button.secondary.bg-hover": "#1b5157",
+      "button.tertiary.bg": "#222424",
+      "button.tertiary.bg-hover": "#212323",
+      "button.ghost.bg-hover": "#121717"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "title": "Color system",
+  "description": "One base color drives the theme's colors. Everything is OKLCH: l is lightness (0–1), c is colorfulness (chroma), hue is in degrees and counted from the base's hue. Each role keeps its own lightness, so contrast holds whatever base is picked. `npm run colors` works out the palette's starting colors from this file (base-darkest, the gray and accent ramps, red/green/blue with their subdued and vivid twins, and the role-matched greys) and writes colors.json; colorsBase.json keeps only the colors typed by hand. The Tailwind plugin also writes these settings as custom properties (--color-base, --hue-accent, --l-bg-light …), and variables.css builds the theme colors from them with relative colors. shadow is the light theme's shadow ink, a darker ink at an alpha. Plan: _local/generated/Plan - Base color system.md. The sample theme values were fitted on 2026-12-04 to give back its earlier colors within one step of 255.",
+  "base": "#1f5f5b",
+  "tint": 1,
+  "chromaCap": 0.06,
+  "paperHue": -24,
+  "accent": {"hue": 64.818, "l": 0.62, "c": 0.138, "text": {"hue": 64.903, "l": 0.499, "cRatio": 1}},
+  "pickerDescription": "The hues the footer's accent picker offers visitors, in absolute OKLCH degrees (not counted from the base). Each keeps the accent's lightness and colorfulness, unless it is given as {hue, l} with a lightness of its own for the accent (not its text); a hue is left out at build time if it misses the contrast the default accent clears (pickerHues in color-system.js). Names are the keys of accentColors in the words files.",
+  "picker": {"hues": {"red": 15, "green": {"hue": 145, "l": 0.6}, "teal": 195, "blue": 262, "violet": 290, "purple": 320, "pink": 350}},
+  "shadow": {"hue": 73.726, "l": 0.404, "k": 0.456, "alpha": 0.42},
+  "family": {
+    "red": {
+      "color": {"hue": -167.896, "l": 0.434, "c": 0.088},
+      "subdued": {"hue": -168.866, "l": 0.434, "c": 0.071},
+      "vivid": {"hue": -164.076, "l": 0.568, "c": 0.172}
+    },
+    "green": {
+      "color": {"hue": -38.299, "l": 0.486, "c": 0.072},
+      "subdued": {"hue": -39.058, "l": 0.487, "c": 0.058},
+      "vivid": {"hue": -37.087, "l": 0.593, "c": 0.133}
+    },
+    "blue": {
+      "color": {"hue": 61.375, "l": 0.458, "c": 0.094},
+      "subdued": {"hue": 61.127, "l": 0.457, "c": 0.076},
+      "vivid": {"hue": 58.629, "l": 0.603, "c": 0.125}
+    }
+  },
+  "fixed": {"red": "#7a3b3b", "red-subdued": "#734040", "red-vivid": "#c8413f", "green": "#3f6b4a", "green-subdued": "#47694e", "green-vivid": "#2f9455", "blue": "#2a5a8a", "blue-subdued": "#355a80", "blue-vivid": "#3a86c8", "orange-300": "#a0d5ff", "orange-400": "#75b1fb", "orange-500": "#4588d7", "orange-600": "#1e63af", "orange-700": "#004c96", "gray-250": "#c5cccb", "gray-300": "#acaeaf", "gray-600": "#43494a"},
+  "greys": {
+    "base-dark": {"l": 0.79, "k": 0.424, "hue": -2.1},
+    "base-light": {"l": 0.902, "k": 0.236, "hue": -3.3},
+    "base-subdued": {"l": 0.51, "k": 0.981, "hue": 0.1}
+  },
+  "ramps": {
+    "gray": {"hue": 15, "steps": {"100": {"l": 0.98, "k": 0.047}, "200": {"l": 0.92, "k": 0.055}, "300": {"l": 0.75, "k": 0.055}, "400": {"l": 0.6, "k": 0.098}, "500": {"l": 0.5, "k": 0.118}, "600": {"l": 0.4, "k": 0.137}, "700": {"l": 0.35, "k": 0.118}, "800": {"l": 0.3, "k": 0.106}, "900": {"l": 0.2, "k": 0.098}}},
+    "accent": {"hue": 0, "steps": {"400": {"l": 0.75, "k": 0.9}, "500": {"l": 0.62, "k": 1}, "600": {"l": 0.5, "k": 1}}}
+  },
+  "rolesDescription": "The lean grey roles, light and dark. k is the share of the base's colorfulness the role takes (of min(base c, chromaCap) × tint); hue is ink (the base's hue) or paper (base + paperHue).",
+  "roles": {
+    "bg-low": {"light": {"l": 0.9473, "k": 0.0418, "hue": "paper"}, "dark": {"l": 0.1604, "k": 0.0814, "hue": "ink"}},
+    "bg": {"light": {"l": 0.9773, "k": 0.0415, "hue": "paper"}, "dark": {"l": 0.2004, "k": 0.1026, "hue": "ink"}},
+    "bg-high": {"light": {"l": 0.9873, "k": 0.0177, "hue": "ink"}, "dark": {"l": 0.2563, "k": 0.0973, "hue": "ink"}},
+    "bg-higher": {"light": {"l": 1, "k": 0, "hue": "ink"}, "dark": {"l": 0.3505, "k": 0.1349, "hue": "ink"}},
+    "text-strong": {"light": {"l": 0.4441, "k": 1.0702, "hue": "ink"}, "dark": {"l": 0.9773, "k": 0.0415, "hue": "paper"}},
+    "text": {"light": {"l": 0.4441, "k": 1.0702, "hue": "ink"}, "dark": {"l": 0.8395, "k": 0.13, "hue": "ink"}},
+    "text-muted": {"light": {"l": 0.5186, "k": 0.9248, "hue": "ink"}, "dark": {"l": 0.7235, "k": 0.114, "hue": "ink"}},
+    "text-faint": {"light": {"l": 0.684, "k": 0.594, "hue": "ink"}, "dark": {"l": 0.5512, "k": 0.1015, "hue": "ink"}},
+    "line": {"light": {"l": 0.887, "k": 0.168, "hue": "ink"}, "dark": {"l": 0.261, "k": 0.1778, "hue": "ink"}},
+    "line-strong": {"light": {"l": 0.7495, "k": 0.0449, "hue": "ink"}, "dark": {"l": 0.4003, "k": 0.1341, "hue": "ink"}}
+  }
+}

@@ -1,0 +1,82 @@
+/*
+DEV GRID
+⌥G (dev-grid.js) toggles the column grid, ⌥R the prose rhythm lattice. The overlay is a .wrapper copying the page's --wrapper-width, so its dashed (feature) and dotted (popout) lines are the real breakout edges, shown on prose pages only (data-wide hides them); inside the content track, design-file columns of 6.25rem with 2rem gutters (12 in 97rem, 8 in 64rem) scale with the track and turn faint once it is narrower than full width.
+*/
+.dev-grid {
+  /* ⚠ copies of the .wrapper --feature (6.25rem) and --popout (2rem) maxima in wrapper.css */
+  --dev-grid-col: 6.25;
+  --dev-grid-gutter: 2;
+  --dev-grid-color: color-mix(in oklab, var(--color-accent) 14%, transparent);
+  --dev-grid-line: 1px dashed color-mix(in oklab, var(--color-accent) 70%, transparent);
+
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.dev-grid > .wrapper {
+  block-size: 100%;
+}
+
+.dev-grid > .wrapper > * {
+  grid-row: 1;
+}
+
+.dev-grid .feature {
+  border-inline: var(--dev-grid-line);
+}
+
+.dev-grid .popout {
+  border-inline: var(--dev-grid-line);
+  border-inline-style: dotted;
+}
+
+.dev-grid [data-columns] {
+  display: grid;
+  grid-template-columns: repeat(var(--dev-grid-count, 12), 1fr);
+  column-gap: calc(100% * var(--dev-grid-gutter) / (var(--dev-grid-count, 12) * (var(--dev-grid-col) + var(--dev-grid-gutter)) - var(--dev-grid-gutter)));
+}
+
+.dev-grid [data-columns] > * {
+  background: var(--dev-grid-color);
+}
+
+.dev-grid[data-wide] :is(.feature, .popout) {
+  display: none;
+}
+
+.dev-grid[data-scaled] {
+  --dev-grid-color: color-mix(in oklab, var(--color-accent) 6%, transparent);
+}
+
+:root:not([data-dev-grid]) .dev-grid {
+  display: none;
+}
+
+/* Drawn over the page from its top edge, so it's the same lattice on every page; darken (light) and lighten (dark) blending keeps text above the lines and card backgrounds below them. */
+.dev-rhythm {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 9998;
+  pointer-events: none;
+  mix-blend-mode: darken;
+  background-image:
+    repeating-linear-gradient(to bottom, color-mix(in oklab, var(--color-secondary) 45%, transparent) 0 1px, transparent 1px var(--line)),
+    repeating-linear-gradient(to bottom, color-mix(in oklab, var(--color-secondary) 14%, transparent) 0 1px, transparent 1px var(--line-quarter));
+}
+
+:root:not([data-dev-rhythm]) .dev-rhythm {
+  display: none;
+}
+
+[data-theme='dark'] .dev-rhythm {
+  mix-blend-mode: lighten;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .dev-rhythm {
+    mix-blend-mode: lighten;
+  }
+}

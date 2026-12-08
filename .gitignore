@@ -13,11 +13,32 @@ AGENTS.md
 .superpowers
 .mcp.json
 
-# Build output and caches
+# Build output, generated files and caches
 dist
+_site
 .cache
+src/_includes/css
+src/_includes/scripts
 
 # Secrets, dependencies, system files
 .env
 node_modules
 .DS_Store
+
+# Editor configs
+.nova
+.vscode
+
+# Obsidian vault tooling stays local
+.obsidian
+.vault-nickname
+src/_obsidian/*
+!src/_obsidian/clipper/
+
+# Uncompressed audio masters
+*.wav
+*.WAV
+*.aif
+*.aiff
+*.flac
+*.FLAC

@@ -1,0 +1,26 @@
+---
+layout: base
+pagination:
+  data: collections.genreList
+  size: 1
+  alias: genre
+permalink: /jams/genres/{{ genre.slug }}/
+eleventyComputed:
+  title: '{{ meta.blog.genreSingle }}: {{ genre.name | safe }}'
+---
+
+{# Laid out like /jams/: a cover grid, the h1 hidden, the genre's description as the breadcrumb tagline when settings.genreTaglines is on (breadcrumb-leaf.njk). Slug comes precomputed from the genreList collection, so the grouping key and the URL can't drift apart. #}
+{% set bylineField = "maker" %}
+{% set coverItems = genre.items %}
+{% set archiveBody %}
+  {% include "partials/cover-grid.njk" %}
+  <h2 class="[ genre-more ] [ heading-line ] mt-l-xl">{{ meta.blog.genreMore }}</h2>
+  <ul class="my-s-m cluster gutter-s" role="list">
+    {% for item in collections.genreList %}
+      <li><a href="/jams/genres/{{ item.slug }}/" class="button" data-small-button {{ helpers.getLinkActiveState('/jams/genres/' + item.slug + '/', page.url) | safe }}>{{ item.name }}</a></li>
+    {% endfor %}
+  </ul>
+{% endset %}
+
+{% include "partials/archive-listing.njk" %}
+{% css "local" %}{% include "css/cover-grid.css" %}{% include "css/genre-list.css" %}{% endcss %}

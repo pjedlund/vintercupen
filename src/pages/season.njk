@@ -1,0 +1,112 @@
+---
+layout: base
+pagination:
+  data: results.seasons
+  size: 1
+  alias: season
+permalink: '/{{ season.year }}/'
+eleventyComputed:
+  title: 'Vintercupen {{ season.year }}'
+  description: 'Sammanställning per klass för Vintercupen {{ season.year }}.'
+---
+
+{%- css "local" -%}{% include "css/results.css" %}{% include "css/notice.css" %}{%- endcss -%}
+
+<div class="wrapper region flow">
+  <header class="flow">
+    <h1>Vintercupen {{ season.year }}</h1>
+    {% if season.stagesRun == 0 %}
+      <p class="lead">Inga deltävlingar är körda än.</p>
+    {% else %}
+      <p class="lead">Sammanställning efter {{ season.stagesRun }} av {{ season.stages.length }} deltävlingar.</p>
+    {% endif %}
+  </header>
+
+  {% if season.stagesRun > 0 and series.provisional %}
+    <p class="notice" role="note">
+      <strong>Preliminär sammanställning.</strong>
+      {% if series.stagesCounted == 'all' -%}
+        Här räknas poängen från alla deltävlingar ihop. Det är ännu inte bekräftat hur serien räknas, till exempel om bara de bästa deltävlingarna ska räknas.
+      {%- else -%}
+        Här räknas varje löpares {{ series.stagesCounted }} bästa deltävlingar. Poäng inom parentes räknas inte.
+      {%- endif %}
+    </p>
+  {% endif %}
+
+  {% if season.stagesWithoutPoints.length %}
+    <p class="notice" role="note">
+      Poängen är inte inlagda än för
+      {% for stage in season.stagesWithoutPoints %}<a href="{{ stage.url }}">{{ stage.label }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.
+      De räknas in när de finns i Eventor.
+    </p>
+  {% endif %}
+
+  <section class="flow" aria-labelledby="stages">
+    <h2 id="stages">Deltävlingar</h2>
+    {% include "partials/stage-list.njk" %}
+  </section>
+
+  {% if season.standings.length %}
+    <nav class="flow" aria-labelledby="classes">
+      <h2 id="classes">Klasser</h2>
+      <ul class="cluster" role="list" style="--gutter: var(--space-xs)">
+        {% for cls in season.standings %}
+          <li><a href="#{{ cls.slug }}">{{ cls.name }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+
+    {% set scoredStages = [] %}
+    {% for stage in season.stages %}{% if stage.status != 'upcoming' %}{% set scoredStages = (scoredStages.push(stage), scoredStages) %}{% endif %}{% endfor %}
+
+    {% for cls in season.standings %}
+      <section class="flow" aria-labelledby="{{ cls.slug }}">
+        <h2 id="{{ cls.slug }}">{{ cls.name }}</h2>
+        <div class="[ table-wrapper ] [ results ]" role="region" tabindex="0" aria-labelledby="{{ cls.slug }}-caption">
+          <table>
+            <caption id="{{ cls.slug }}-caption" class="visually-hidden">Sammanställning {{ cls.name }}, {{ season.year }}</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-column="rank" data-numeric><abbr title="Placering">Pl.</abbr></th>
+                <th scope="col" data-column="name">Namn</th>
+                <th scope="col" data-column="total" data-numeric>Totalt</th>
+                {% for stage in scoredStages %}
+                  <th scope="col" data-numeric>
+                    <a href="{{ stage.url }}">{{ stage.label }}</a>
+                    <small>{{ stage.shortDateLabel }}</small>
+                  </th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for runner in cls.runners %}
+                <tr>
+                  <td data-column="rank" data-numeric>{{ runner.rank }}</td>
+                  <th scope="row" data-column="name">
+                    {{ runner.name }}{% if not runner.personId %}<a href="#no-id" class="results-mark" aria-label="saknar Eventor-id">*</a>{% endif %}
+                    <small>{{ runner.club }}</small>
+                  </th>
+                  <td data-column="total" data-numeric>{{ runner.total }}</td>
+                  {% for stage in scoredStages %}
+                    {% set cell = runner.stages[stage.label] %}
+                    {% if cell %}
+                      <td data-numeric{% if not cell.counted %} data-counted="false"{% endif %}>{{ cell.points }}</td>
+                    {% elif stage.status == 'no-points' %}
+                      <td data-numeric><span aria-hidden="true">·</span><span class="visually-hidden">poäng saknas</span></td>
+                    {% else %}
+                      <td data-numeric><span aria-hidden="true">–</span><span class="visually-hidden">deltog inte</span></td>
+                    {% endif %}
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endfor %}
+
+    {% if season.hasRunnersWithoutId %}
+    <p id="no-id" class="results-note">* Löparen saknar id i Eventor, så poängen kan inte kopplas ihop mellan deltävlingarna. Varje deltävling står då på en egen rad.</p>
+    {% endif %}
+  {% endif %}
+</div>

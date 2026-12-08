@@ -1,0 +1,280 @@
+/*
+	Global styles
+
+	Low-specificity, global styles that apply to the whole
+	project: https://cube.fyi/css.html
+*/
+
+html {
+  color-scheme: light dark;
+}
+
+/* The theme toggle's choice also reaches what the browser draws itself (scrollbars, form controls). */
+html[data-theme='light'] {
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* ⚠ Chrome's light audio player (#F1F3F4) all but vanishes on the light page, so the player stays dark in both themes. */
+audio {
+  color-scheme: dark;
+}
+
+/* Firefox draws its player as a see-through dark bar, 40px tall at the foot of the element; this grey under it matches Chrome's dark player, clipped to the bar as a pill. */
+@supports (-moz-appearance: none) {
+  audio {
+    background-color: #ababab;
+    clip-path: inset(calc(100% - 40px) 0 0 round 20px);
+  }
+}
+
+/* Cross-document view transitions: a crossfade between same-origin pages instead of a white flash. ⚠ The only @view-transition opt-in, and it must stay gated: the reset's reduced-motion clamp doesn't reach ::view-transition-* pseudos. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-base);
+  font-size: var(--size-step-0);
+  font-weight: var(--font-regular);
+  line-height: var(--leading-standard);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  accent-color: var(--color-accent);
+  /* ⚠ Goes with viewport-fit=cover in base.njk: keeps the page clear of the notch, the clock and the home bar. Physical sides on purpose, as the insets are. */
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  /* Wherever hyphens: auto is on, leave two letters behind and take three forward (Bringhurst 2.4.1). */
+  hyphenate-limit-chars: auto 2 3;
+  /* A quarter line; the first region pads the page back onto the lattice below the header (region.css). The token is the fallback where the lattice is off. */
+  border-block-start: var(--line-quarter, var(--color-border-height)) solid var(--color-bg-low);
+}
+
+/* THE LINE: the unit of the vertical rhythm, here and not with the prose because the page chrome (top bar, site header) sits on the same lattice. Wiki: Vertical rhythm. */
+/* ⚠ Registered as a length so the line resolves once, at the body's size, and inherits as px; unregistered, each element would resolve its own (wiki: Typographic conventions). ⚠ The initial value must be absolute, or the registration is dropped whole, silently. */
+@property --line {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* The line before its pixel rounding; registered for the same reason as --line. Headings count their quarter lines against it, so the count never drops as the screen widens (wiki: Vertical rhythm). */
+@property --line-exact {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* ⚠ Without round() (Baseline 2024) the registered --line falls to 0px and every prose line collapses, so older browsers get prose without the rhythm. */
+@supports (width: round(1px, 1px)) {
+  /* ⚠ The line is a whole pixel, or a lattice of 1/64px-rounded fractions drifts ~0.05px a block. Fluid from 1.4 at the type scale's 320px end to 1.5 at its 1350px end; ⚠ the middle term is tuned to --size-step-0's ends and needs redoing if they change. Set on body so the page chrome (top bar, site header) sits on the same lattice as the prose, counted from the top of the page. */
+  body {
+    --line-exact: clamp(1.4em, 1.3635rem + 1.4951vw, 1.5em);
+    --line: round(var(--line-exact), 1px);
+    --line-quarter: calc(var(--line) / 4);
+    --line-half: calc(var(--line) / 2);
+    --line-3q: calc(var(--line) * 0.75);
+    --line-1h: calc(var(--line) * 1.5);
+    --line-2: calc(var(--line) * 2);
+  }
+}
+
+main {
+  flex: auto;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-fine);
+  letter-spacing: var(--tracking);
+  color: var(--color-text-strong);
+}
+
+h1 {
+  font-size: var(--size-step-6);
+  line-height: var(--leading-extrafine);
+}
+
+h2 {
+  font-size: var(--size-step-4);
+}
+
+h3 {
+  font-size: var(--size-step-2);
+}
+
+blockquote {
+  padding: var(--space-m-l);
+  border-inline-start: 0.5rem solid var(--color-accent);
+  font-size: var(--size-step-2);
+}
+
+/* Quotes are short blocks of big text: even out their lines (Chrome stops balancing above six). */
+blockquote,
+blockquote p {
+  text-wrap: balance;
+}
+
+blockquote > * + * {
+  margin-block-start: var(--space-m-l);
+}
+
+/* The source line. ⚠ `>` keeps it off the line's own last child, which unset the italic of a closing *Title*; `:not(:only-child)` keeps a quote without one at quote size. */
+blockquote > :last-child:not(:only-child) {
+  font-family: var(--font-base);
+  font-style: normal;
+  font-size: var(--size-step-0);
+}
+
+input,
+textarea {
+  caret-color: var(--color-accent);
+}
+
+svg {
+  block-size: 0.6lh;
+  inline-size: auto;
+  flex: none;
+}
+
+b,
+strong {
+  font-weight: var(--font-bold);
+}
+
+/* Dots drawn as a background, since a dotted underline can't set its gap. ⚠ The row is placed from the bottom of the text box, not the baseline, so --abbr-lift places it, not an underline offset. */
+abbr[title] {
+  --abbr-dot: var(--underline-thickness); /* the link underline's thickness */
+  --abbr-gap: 0.25em; /* calibration knob: dot to dot; 10 under WCAG in body text */
+  --abbr-dot-color: color-mix(in oklab, currentColor 50%, transparent); /* dimmed: a hint, not a link */
+  --abbr-lift: 0.075em; /* calibration knob: centres the dots on a link underline */
+
+  cursor: help;
+  text-decoration: none;
+  background: radial-gradient(circle closest-side, var(--abbr-dot-color) calc(100% - 0.5px), transparent) 0 calc(100% - var(--abbr-lift)) / var(--abbr-gap) var(--abbr-dot) repeat-x;
+}
+
+hr {
+  border: none;
+  height: 1px;
+  width: 10%;
+  margin-block: var(--flow-space, var(--space-m-l));
+  margin-inline-start: 0;
+  background-color: var(--color-line-strong);
+}
+
+/* An image figure is as wide as its image, and the caption wraps inside that width instead of widening it. ⚠ Breakouts and non-image figures (a video embed has no width of its own) keep the full column. */
+figure:has(> picture, > img, > a > picture):not(.popout, .feature, .full, :is(.popout, .feature, .full) *) {
+  inline-size: fit-content;
+}
+
+figure:has(> picture, > img, > a > picture) > figcaption {
+  contain: inline-size;
+}
+
+/* A breakout figure keeps its caption in the text column: the figure, and a lightbox's wrappers around it, pass the page grid's columns through. */
+@supports (grid-template-columns: subgrid) {
+  :is(.wrapper, .wrapper-pass) > figure:is(.popout, .feature, .full),
+  :is(.wrapper, .wrapper-pass) > :is(.popout, .feature, .full):has(> is-land > photo-lightbox > figure),
+  :is(.wrapper, .wrapper-pass) > :is(.popout, .feature, .full) > is-land:has(> photo-lightbox > figure),
+  :is(.wrapper, .wrapper-pass) > :is(.popout, .feature, .full) > is-land > photo-lightbox:has(> figure),
+  :is(.wrapper, .wrapper-pass) > :is(.popout, .feature, .full) > is-land > photo-lightbox > figure {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  :is(.wrapper, .wrapper-pass) > :is(.popout, .feature, .full) > is-land,
+  :is(.wrapper, .wrapper-pass) > :is(.popout, .feature, .full) > is-land > photo-lightbox,
+  :is(.wrapper, .wrapper-pass) > :is(.popout, .feature, .full) > is-land > photo-lightbox > figure,
+  :is(.wrapper, .wrapper-pass) > figure:is(.popout, .feature, .full) > :not(figcaption),
+  :is(.wrapper, .wrapper-pass) > :is(.popout, .feature, .full) > is-land > photo-lightbox > figure > :not(figcaption) {
+    grid-column: 1 / -1;
+  }
+
+  :is(.wrapper, .wrapper-pass) > figure:is(.popout, .feature, .full) > figcaption,
+  :is(.wrapper, .wrapper-pass) > :is(.popout, .feature, .full) > is-land > photo-lightbox > figure > figcaption {
+    grid-column: content;
+  }
+}
+
+figcaption {
+  margin-block-start: var(--space-s);
+  font-size: var(--size-step-min-1);
+  color: var(--color-text-muted);
+  text-align: start;
+  padding-block-end: var(--space-xs);
+  text-wrap: pretty;
+}
+
+/* figcaption:after {
+  border-block: var(--stroke);
+  content: '';
+  display: block;
+  margin-block: var(--space-xs);
+  /* block-size: 1rem; */
+/* inline-size: 50%;
+  margin-inline: auto;
+  opacity: 0.8;
+} */
+
+a {
+  /* font-weight: 500; */
+  /* Rounds the focus ring to the header controls' corner; outlines follow border-radius. */
+  border-radius: var(--border-radius-medium);
+  text-decoration-thickness: var(--underline-thickness);
+  text-underline-offset: 0.3ch;
+  text-decoration-color: var(--color-accent);
+  transition: color 0.2s ease-out, text-decoration-color 0.2s ease-out;
+}
+
+a:not([class]):hover {
+  color: var(--color-accent);
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-color, currentColor);
+  outline-offset: var(--focus-offset, 0.3ch);
+}
+
+/* reduce focus offset for Firefox
+*/
+@supports (-moz-appearance: none) {
+  :root {
+    --focus-offset: 0.08em;
+  }
+}
+
+::selection {
+  background-color: var(--color-text);
+  color: var(--color-bg);
+}
+
+.preload-transitions * {
+  transition: none !important;
+}
+
+@media (scripting: none) {
+  .require-js {
+    display: none;
+  }
+}
+
+/* Every rounded corner is a squircle; circles and pills restate `corner-shape: round`. See variables.css for the 1.5× radii. */
+*,
+::before,
+::after {
+  corner-shape: squircle;
+}

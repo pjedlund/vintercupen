@@ -1,0 +1,17 @@
+/*
+NOTICE
+A short boxed note above the content, such as "provisional standings" or "points not in yet".
+*/
+
+.notice {
+  --notice-bg: color-mix(in oklab, var(--color-accent) 12%, var(--color-bg));
+  --notice-rule: calc(var(--border-thickness) * 3) solid var(--color-accent);
+  --notice-padding: var(--space-s) var(--space-m);
+  --notice-radius: var(--border-radius-small);
+
+  max-inline-size: 65ch;
+  padding: var(--notice-padding);
+  background: var(--notice-bg);
+  border-inline-start: var(--notice-rule);
+  border-radius: var(--notice-radius);
+}
