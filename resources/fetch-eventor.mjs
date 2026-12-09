@@ -53,8 +53,8 @@ async function writeIfChanged(file, content) {
   return true;
 }
 
-// ⚠ The club key gets birth dates and SI card numbers that Eventor's public pages don't show: strip them so they never reach the repository.
-const removePrivate = (xml) => xml.replace(/<BirthDate>.*?<\/BirthDate>/gs, '').replace(/<CCardId>[^<]*<\/CCardId>/g, '');
+// ⚠ The club key gets birth dates and SI card numbers that Eventor's public pages don't show, and each event carries its contact's phone and email: strip them so they never reach the repository.
+const removePrivate = (xml) => xml.replace(/<BirthDate>.*?<\/BirthDate>/gs, '').replace(/<CCardId>[^<]*<\/CCardId>/g, '').replace(/<ContactData>.*?<\/ContactData>/gs, '');
 
 // Returns the XML text, or throws with a short reason. Never returns an error page or an empty answer.
 async function getXml(apiPath, mustContain) {
