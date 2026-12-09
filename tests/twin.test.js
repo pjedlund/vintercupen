@@ -3,8 +3,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { twinOf } from '../src/_config/filters/twin.js'
 
-const en = { url: '/projects/bethink-yourselves/', data: { translation: '/projects/betanken-eder/' } }
-const sv = { url: '/projects/betanken-eder/', data: { lang: 'sv' } }
+const en = { url: '/projects/example/', data: { translation: '/projects/exempel/' } }
+const sv = { url: '/projects/exempel/', data: { lang: 'sv' } }
 const other = { url: '/notes/x/', data: {} }
 const all = [en, sv, other]
 
