@@ -25,7 +25,7 @@ Fetch the stages listed in `resources/seasons.json` (Node 24):
 node resources/fetch-eventor.mjs
 ```
 
-Options: `--season 2027` for one season, `--event 61526` for one stage, `--force` to refetch stages already marked finished. Saved results leave out birth dates and SI card numbers.
+Options: `--season 2027` for one season, `--event 61526` for one stage, `--force` to refetch stages already marked finished. Saved results leave out birth dates, SI card numbers and the events' contact phone numbers and emails.
 
 Build and preview the site (after `npm ci`):
 

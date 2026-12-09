@@ -8,7 +8,7 @@ What `/code-review` should check in this repository besides bugs. The full conve
 
 - The Eventor API key (`EVENTOR_API_KEY`) anywhere but `.env` and the scheduled job's secrets: in browser code, a template, a committed file or a log line.
 - A call to Eventor from the browser. Only `resources/fetch-eventor.mjs` talks to Eventor; the site is built from the saved files in `resources/eventor/`.
-- Birth dates, birth years or SI card numbers reaching `resources/` or a page.
+- Birth dates, birth years, SI card numbers or the events' contact phone numbers and emails reaching `resources/` or a page.
 - Runners matched across stages by name. Across stages the key is Eventor's PersonId; name and club are only used within one stage.
 - A stage's event id found by searching Eventor instead of listed by hand in `resources/seasons.json`.
 
