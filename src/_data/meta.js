@@ -19,7 +19,8 @@ const site = siteSettings();
 const words = loadWords();
 const relMe = Object.values(profiles).filter(profile => profile.relMe).map(profile => profile.url);
 
-export const url = process.env.URL || 'http://localhost:8080';
+// Cloudflare Pages sets CF_PAGES but not URL, so its builds use the address in settings.yaml; set URL to override.
+export const url = process.env.URL || (process.env.CF_PAGES ? identity.website : 'http://localhost:8080');
 export const siteName = identity.name;
 export const siteDescription = identity.description;
 // Extract domain from `url`
