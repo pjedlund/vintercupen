@@ -11,7 +11,7 @@ Planning and setup, December 2026. The aim is a first version live for stage 1 o
 ## How it works
 
 - Each stage's results, including the points worked out by [vintercupen-resultlist-transformer](https://github.com/qtoden/vintercupen-resultlist-transformer), are published in [Eventor](https://eventor.orientering.se/).
-- A fetch script saves the Eventor results as files in `data/`. A finished stage is never fetched again.
+- A fetch script saves the Eventor results as files in `resources/eventor/`. A finished stage is never fetched again.
 - [Eleventy](https://www.11ty.dev/), built on the Eleventy Excellent starter, makes the pages from those files.
 - The site is hosted on Cloudflare Pages. A scheduled GitHub job runs the fetch script, and Cloudflare rebuilds when the data changes.
 
@@ -19,10 +19,10 @@ Planning and setup, December 2026. The aim is a first version live for stage 1 o
 
 The Eventor API key goes in `.env` as `EVENTOR_API_KEY` and must never reach the browser or the repository.
 
-Fetch the stages listed in `data/seasons.json` (Node 24):
+Fetch the stages listed in `resources/seasons.json` (Node 24):
 
 ```bash
-node scripts/fetch-eventor.mjs
+node resources/fetch-eventor.mjs
 ```
 
 Options: `--season 2027` for one season, `--event 61526` for one stage, `--force` to refetch stages already marked finished. Saved results leave out birth dates and SI card numbers.

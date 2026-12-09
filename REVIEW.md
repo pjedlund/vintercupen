@@ -7,10 +7,10 @@ What `/code-review` should check in this repository besides bugs. The full conve
 ### Data and privacy
 
 - The Eventor API key (`EVENTOR_API_KEY`) anywhere but `.env` and the scheduled job's secrets: in browser code, a template, a committed file or a log line.
-- A call to Eventor from the browser. Only `scripts/fetch-eventor.mjs` talks to Eventor; the site is built from the saved files in `data/`.
-- Birth dates, birth years or SI card numbers reaching `data/` or a page.
+- A call to Eventor from the browser. Only `resources/fetch-eventor.mjs` talks to Eventor; the site is built from the saved files in `resources/eventor/`.
+- Birth dates, birth years or SI card numbers reaching `resources/` or a page.
 - Runners matched across stages by name. Across stages the key is Eventor's PersonId; name and club are only used within one stage.
-- A stage's event id found by searching Eventor instead of listed by hand in `data/seasons.json`.
+- A stage's event id found by searching Eventor instead of listed by hand in `resources/seasons.json`.
 
 ### Text and names
 
@@ -47,4 +47,4 @@ What `/code-review` should check in this repository besides bugs. The full conve
 
 ## Skip
 
-- `dist/`, `src/_includes/scripts/` and `src/_includes/css/` (build output), and `data/` (saved Eventor answers).
+- `dist/`, `src/_includes/scripts/` and `src/_includes/css/` (build output), and `resources/eventor/` (saved Eventor answers).
