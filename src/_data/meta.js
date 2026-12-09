@@ -140,21 +140,10 @@ export const indieweb = {
 export const webmentions = {
   fallbackAvatar: '/assets/images/template/webmention-avatar.svg'
 };
-export const greenweb = {
-  // https://carbontxt.org/
-  disclosures: [
-    {
-      docType: 'sustainability-page',
-      url: `${url}/sustainability/`,
-      domain: domain
-    }
-  ],
-  services: [{domain: 'netlify.com', serviceType: 'cdn'}]
-};
 export const tests = {
   pa11y: {
-    // Empty = test all pages. Four layout shapes are covered: chrome-and-prose (the first four), a media post (/audio/), a very long index inside a custom element (/activities/), and a post whose image opens in the lightbox (/jams/).
-    // ⚠ Keep this list in step by hand when a post is renamed or deleted — a path that no longer exists scores zero errors and passes silently.
+    // Empty = test all pages. The landing page, a season page and a stage page cover the layouts.
+    // ⚠ Keep this list in step by hand when a page moves — a path that no longer exists scores zero errors and passes silently.
     customPaths: ['/', '/2026/', '/2026/e1/'],
     globalIgnore: [],
     // Point pa11y at an already-installed Chrome. Do not empty this: puppeteer then hunts for its own pinned build and fails with "Could not find Chrome (ver. …)" — see the wiki, "The accessibility test". Override with PA11Y_CHROME= where Chrome lives elsewhere.

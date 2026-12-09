@@ -1,23 +1,27 @@
-# Review rules for jedee
+# Review rules for Vintercupen
 
-What `/code-review` should check in this repository besides bugs. The full conventions are in `AGENTS.md`; this file lists the ones a change can break without the build noticing. `src/wiki/REVIEW.md` adds the wiki's rules.
+What `/code-review` should check in this repository besides bugs. The full conventions are in `AGENTS.md`; this file lists the ones a change can break without the build noticing.
 
 ## Always flag
 
+### Data and privacy
+
+- The Eventor API key (`EVENTOR_API_KEY`) anywhere but `.env` and the scheduled job's secrets: in browser code, a template, a committed file or a log line.
+- A call to Eventor from the browser. Only `scripts/fetch-eventor.mjs` talks to Eventor; the site is built from the saved files in `data/`.
+- Birth dates, birth years or SI card numbers reaching `data/` or a page.
+- Runners matched across stages by name. Across stages the key is Eventor's PersonId; name and club are only used within one stage.
+- A stage's event id found by searching Eventor instead of listed by hand in `data/seasons.json`.
+
 ### Text and names
 
-- A comment longer than one line, or one that retells how a bug was found. Every comment is short and on one unwrapped line, in every syntax (`//`, `/* */`, `#`, `{# #}`, `<!-- -->`). `⚠` marks a trap. A temporary switch carries `// @until 1.0.0 — …`.
-- The words "own", "owner", "owning", "ownership" (also "its own", "your own") in comments, docs, commit messages or interface words. Quotations, other people's named terms, file names and web addresses are exempt.
-- A file, folder, class, id, variable or comment named in a language other than English, or a file name with letters outside plain a–z. Reader-facing text may be Swedish; everything structural is English.
-- British spelling in code, comments and docs: `color`, not `colour`.
-- Hard-wrapped prose in markdown, YAML or front matter. One line per paragraph; line breaks only in verse, code and plain-text files whose layout is their form.
-- Interface words (labels, headings, accessible names, feed titles) written into a template in English. They belong in `src/_config/words/en.yaml` and are used as `{{ words.key }}`.
+- A comment longer than one line, or one that retells how a bug was found. Every comment is short and on one unwrapped line, in every syntax (`//`, `/* */`, `#`, `{# #}`, `<!-- -->`). `⚠` marks a trap. A temporary switch carries `// @until <milestone> — …`.
+- A file, folder, class, id, variable or comment named in a language other than English, or a file name with letters outside plain a–z. The site's text is Swedish; everything structural is English.
+- Hard-wrapped prose in markdown, YAML or front matter. One line per paragraph; line breaks only in code and plain-text files whose layout is their form.
 
 ### Markup
 
-- A microformats class removed, renamed or "tidied": `h-entry`, `h-card`, `h-cite`, `h-event` and every `p-`, `u-`, `dt-` and `e-` class. They look like CSS hooks but are data; losing one silently breaks webmentions and feeds.
 - A removed or weakened skip link, `:focus` / `:focus-visible` ring, `prefers-reduced-motion` guard or `.visually-hidden` use.
-- A permalink pattern other than `{{ page.fileSlug | slugify }}`.
+- A result table without a caption or column headers, or a pinned column without a background.
 
 ### CSS
 
@@ -30,22 +34,17 @@ What `/code-review` should check in this repository besides bugs. The full conve
 
 - JavaScript added where HTML or CSS can do the job.
 - CommonJS (`require`, `module.exports`). The project is ESM only.
-- An edit to the minified output in `src/_includes/scripts/`; the source is `src/assets/scripts/bundle/`.
+- An edit to the minified output in `src/_includes/scripts/` or `src/_includes/css/`; the sources are in `src/assets/`.
 - Nunjucks tags in a `bundle/*.js` file outside a string literal. esbuild parses the file before Nunjucks runs.
 - A `_data` file with a default export beside named exports. Eleventy 3 ignores the default export and the data is silently empty.
-- A hand-edited redirect in `netlify.toml` or `dist/_redirects`. Redirects come from `redirectFrom:` in front matter.
 - A Node version set anywhere but `.nvmrc`.
-
-### Content
-
-- Prose in `src/posts/` that Claude wrote. Posts are the site author's writing; a new page outside the wiki holds Lorem Ipsum and `draft: true` until the author writes it.
 
 ## Never flag
 
 - Text measures set in `ch` that leave the right edge ragged. That is deliberate.
 - Low contrast on decoration marked `aria-hidden`. No WCAG requirement applies.
-- Eleventy Excellent's inherited code and comments, unless the change touched them. The starter's choices are usually deliberate.
+- Code and comments inherited from JEDEE or Eleventy Excellent, unless the change touched them. Comments that say "see the wiki" mean JEDEE's wiki at johanedlund.se.
 
 ## Skip
 
-- `dist/`, `src/_includes/scripts/` (build output) and `src/_raw/` (sources kept as they are).
+- `dist/`, `src/_includes/scripts/` and `src/_includes/css/` (build output), and `data/` (saved Eventor answers).
