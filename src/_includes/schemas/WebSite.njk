@@ -8,7 +8,8 @@
         "url": "{{ meta.url }}",
         "name": "{{ meta.siteName }}",
         "description": "{{ meta.siteDescription }}",
-        "inLanguage": "{{ meta.locale | replace('_', '-') }}"
+        "inLanguage": "{{ meta.locale | replace('_', '-') }}"{% if meta.creator.name != meta.siteName %},
+        "creator": {"@type": "Person", "name": {{ meta.creator.name | dump | safe }}, "url": {{ meta.creator.website | dump | safe }}}{% endif %}
       }
     ]
   }

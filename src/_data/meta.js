@@ -40,11 +40,12 @@ export const author = {
   me: relMe, // rel=me identities — the forward half of the bidirectional rel=me that powers IndieAuth
   fediverse: profiles.mastodon?.handle // used for highlighting journalism on the fediverse. Can be Mastodon, Flipboard, Threads, WordPress (with the ActivityPub plugin installed), PeerTube, Pixelfed, etc. https://blog.joinmastodon.org/2024/07/highlighting-journalism-on-mastodon/
 };
-// for the site developer, used for footer credits and humans.txt info
+// The site's developer, for humans.txt and the WebSite schema; settings `developer` when the site and its developer differ, else `identity`.
+const developer = settings.developer ?? identity;
 export const creator = {
-  name: identity.name, // creator's (developer) name.
-  email: identity.email,
-  website: identity.website,
+  name: developer.name,
+  email: developer.email,
+  website: developer.website,
   bluesky: profiles.bluesky?.url,
   mastodon: profiles.mastodon?.url,
   x: profiles.x?.url

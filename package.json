@@ -2,7 +2,7 @@
   "name": "vintercupen",
   "version": "0.1.0",
   "description": "Results and statistics for Vintercupen, the winter orienteering series of Sydvästra kretsen in Skåne.",
-  "author": "Johan Edlund",
+  "author": "Johan Edlund (https://johanedlund.se)",
   "license": "CC0-1.0",
   "type": "module",
   "engines": {

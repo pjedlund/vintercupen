@@ -5,6 +5,9 @@ identity:
   tagline: Resultat och sammanställning för Sydvästra kretsens vinterserie i orientering i Skåne.
   description: Resultat och sammanställning för Vintercupen, Sydvästra kretsens vinterserie i orientering i Skåne.
   ogAlt: Vintercupen, resultat och sammanställning
+developer:
+  name: Johan Edlund
+  website: https://johanedlund.se
 profiles: {}
 site:
   lang: sv
