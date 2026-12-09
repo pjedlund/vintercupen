@@ -1,4 +1,4 @@
-// How the series standings are counted. `seasons.js` reads these; the pages show `provisional` as a notice.
+// How the series standings are counted. `results.js` reads these; the pages show `provisional` as a notice.
 export default {
   // ⚠ Open question for Björn: all stages added up, or only the best few? 'all' adds up every stage; a number such as 5 counts each runner's best five.
   stagesCounted: 'all',
