@@ -8,11 +8,11 @@ excludeFromSitemap: true
 
 /* TEAM */
   Developer: {{ meta.creator.name }}
-  {% if meta.creator.email %}Contact: {{ meta.creator.email }}{% endif %}
-  Website: {{ meta.creator.website }}
-  {% if meta.creator.bluesky %}Bluesky: {{ meta.creator.bluesky }}{% endif %}
-  {% if meta.creator.x %}X: {{ meta.creator.x }}{% endif %}
-
+{% if meta.creator.email %}  Contact: {{ meta.creator.email }}
+{% endif %}  Website: {{ meta.creator.website }}
+{% if meta.creator.bluesky %}  Bluesky: {{ meta.creator.bluesky }}
+{% endif %}{% if meta.creator.x %}  X: {{ meta.creator.x }}
+{% endif %}
 /* SITE */
   Doctype: HTML5
 {% if words.humansLanguages %}  Languages: {{ words.humansLanguages }}
