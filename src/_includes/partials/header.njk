@@ -23,7 +23,7 @@
         {% include "partials/main-nav.njk" %}
       {% endif %}
       {% if navigation.seasons.length %}
-        <nav class="season-nav" aria-label="{{ words.seasonsNav or 'Säsonger' }}">
+        <nav aria-label="Säsonger">
           <ul class="cluster" role="list">
             {% for item in navigation.seasons %}
               <li><a href="{{ item.url }}" {{ helpers.getLinkActiveState(item.url, page.url) | safe }}>{{ item.text }}</a></li>
