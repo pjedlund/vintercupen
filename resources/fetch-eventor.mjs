@@ -1,14 +1,14 @@
-// Fetches each stage listed in data/seasons.json from Eventor and saves the answers in data/eventor/<season>/<eventId>/.
-// Usage: node scripts/fetch-eventor.mjs [--season 2027] [--event 61526] [--force]
-// ⚠ data/eventor/state.json must only change when Eventor's data changes: a timestamp per run would commit and rebuild the site every time.
+// Fetches each stage listed in resources/seasons.json from Eventor and saves the answers in resources/eventor/<season>/<eventId>/.
+// Usage: node resources/fetch-eventor.mjs [--season 2027] [--event 61526] [--force]
+// ⚠ resources/eventor/state.json must only change when Eventor's data changes: a timestamp per run would commit and rebuild the site every time.
 
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const seasonsFile = path.join(root, 'data/seasons.json');
-const eventorDir = path.join(root, 'data/eventor');
+const seasonsFile = path.join(import.meta.dirname, 'seasons.json');
+const eventorDir = path.join(import.meta.dirname, 'eventor');
 const stateFile = path.join(eventorDir, 'state.json');
 
 const baseUrl = process.env.EVENTOR_BASE_URL || 'https://eventor.orientering.se/api';
@@ -123,7 +123,7 @@ for (const [season, stages] of Object.entries(seasons)) {
     try {
       const eventXml = await getXml(`/event/${eventId}`, 'EventId').catch((error) => {
         if (error.message.startsWith('no <EventId>')) {
-          console.error(`${label}: Eventor has no event ${eventId}. Check data/seasons.json.`);
+          console.error(`${label}: Eventor has no event ${eventId}. Check resources/seasons.json.`);
           process.exit(1);
         }
         throw error;

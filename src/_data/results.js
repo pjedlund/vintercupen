@@ -1,4 +1,4 @@
-// Seasons → stages → classes → runners, read from the Eventor answers saved in data/ by scripts/fetch-eventor.mjs.
+// Seasons → stages → classes → runners, read from the Eventor answers saved in resources/ by resources/fetch-eventor.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -6,7 +6,7 @@ import {XMLParser} from 'fast-xml-parser';
 import series from './series.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const dataDir = process.env.VINTERCUPEN_DATA_DIR || path.join(root, 'data'); // the env var points a test build at a copy of data/
+const dataDir = process.env.VINTERCUPEN_DATA_DIR || path.join(root, 'resources'); // the env var points a test build at a copy of resources/
 
 const parser = new XMLParser({
   ignoreAttributes: false,

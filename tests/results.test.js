@@ -7,7 +7,7 @@ import path from 'node:path';
 
 let loads = 0;
 
-// Writes a data/ folder in the shape scripts/fetch-eventor.mjs saves, then loads results.js against it (a fresh module each time, since it reads the folder on import).
+// Writes a resources/ folder in the shape resources/fetch-eventor.mjs saves, then loads results.js against it (a fresh module each time, since it reads the folder on import).
 async function loadResults(stages) {
   const dir = mkdtempSync(path.join(tmpdir(), 'vintercupen-data-'));
   const seasons = {};
