@@ -1,5 +1,6 @@
 // Fetches each stage listed in resources/seasons.json from Eventor and saves the answers in resources/eventor/<season>/<eventId>/.
-// Usage: node resources/fetch-eventor.mjs [--season 2027] [--event 61526] [--force]
+// Usage: node resources/fetch-eventor.mjs [--season 2027] [--event 61526] [--upcoming] [--force]
+// Stages known to lie ahead are skipped unless --upcoming (the weekly run) or --force is given; a stage with no saved date is always fetched.
 // ⚠ resources/eventor/state.json must only change when Eventor's data changes: a timestamp per run would commit and rebuild the site every time.
 
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
@@ -24,6 +25,7 @@ const argValue = (name) => {
 const onlySeason = argValue('--season');
 const onlyEvent = argValue('--event') ? Number(argValue('--event')) : null;
 const force = args.includes('--force');
+const upcoming = args.includes('--upcoming') || force;
 
 if (!process.env.EVENTOR_API_KEY && existsSync(path.join(root, '.env'))) {
   process.loadEnvFile(path.join(root, '.env'));
@@ -116,6 +118,10 @@ for (const [season, stages] of Object.entries(seasons)) {
 
     if (known.finished && !force) {
       console.log(`${label}: finished, not fetched`);
+      continue;
+    }
+    if (known.date && known.date > today && !upcoming) {
+      console.log(`${label}: not run yet (${known.date}), fetched with --upcoming`);
       continue;
     }
 
