@@ -12,7 +12,7 @@ Put the Eventor API key in `.env` as `EVENTOR_API_KEY`, then (Node 24, after `np
 node resources/fetch-eventor.mjs
 ```
 
-Stages that haven't been run yet are skipped unless you add `--upcoming`, and finished stages unless you add `--force`.
+Stages that haven't been run yet are skipped unless you add `--upcoming`, and finished stages unless you add `--force`. For each stage it saves the event, the results, the list of documents and, when the organiser has uploaded one, the summary text file with the weather and loop statistics.
 
 ```bash
 npm start

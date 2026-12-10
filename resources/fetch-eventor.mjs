@@ -1,9 +1,9 @@
-// Fetches each stage listed in resources/seasons.json from Eventor and saves the answers in resources/eventor/<season>/<eventId>/.
+// Fetches each stage listed in resources/seasons.json from Eventor and saves the answers in resources/eventor/<season>/<eventId>/: event.xml, results.xml, documents.xml, and the organiser's Sammandrag.txt as summary.txt.
 // Usage: node resources/fetch-eventor.mjs [--season 2027] [--event 61526] [--upcoming] [--force]
 // Stages known to lie ahead are skipped unless --upcoming (the weekly run) or --force is given; a stage with no saved date is always fetched.
 // ⚠ resources/eventor/state.json must only change when Eventor's data changes: a timestamp per run would commit and rebuild the site every time.
 
-import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rename, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
@@ -16,6 +16,8 @@ const baseUrl = process.env.EVENTOR_BASE_URL || 'https://eventor.orientering.se/
 const mainClasses = ['D16', 'D17', 'D45', 'H16', 'H17', 'H45'];
 const settleDays = 14; // A stage counts as finished once its points have been unchanged this long.
 const pauseMs = 1000; // Pause between requests, to go easy on Eventor.
+const summaryPattern = /^sammandrag.*\.txt$/i; // The organiser's weather and loop statistics, uploaded as a document on the stage.
+const summaryMaxChars = 100_000;
 
 const args = process.argv.slice(2);
 const argValue = (name) => {
@@ -91,6 +93,49 @@ function readLastModified(...xmls) {
   return dates.sort().at(-1) ?? null;
 }
 
+const decodeXml = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+const attr = (element, name) => {
+  const value = element.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+  return value === undefined ? null : decodeXml(value);
+};
+
+// One stage's documents from Eventor's answer for several stages, as a file of their own.
+function stageDocuments(xml, eventId) {
+  const elements = [...xml.matchAll(/<Document\b[^>]*?(?:\/>|>.*?<\/Document>)/gs)].map((m) => m[0]).filter((element) => attr(element, 'referenceId') === String(eventId));
+  return `<?xml version="1.0" encoding="utf-8"?>\n<DocumentList>\n${elements.map((element) => `${element}\n`).join('')}</DocumentList>\n`;
+}
+
+function readDocuments(xml) {
+  return [...xml.matchAll(/<Document\b[^>]*?(?:\/>|>.*?<\/Document>)/gs)].map(([element]) => {
+    const url = attr(element, 'url') ?? '';
+    let fileName = url.split('/').at(-1) ?? '';
+    try {
+      fileName = decodeURIComponent(fileName);
+    } catch {}
+    return { name: attr(element, 'name'), url, fileName, modifyDate: attr(element, 'modifyDate') };
+  });
+}
+
+// ⚠ Downloads only from Eventor's hosts (or the API's own host, for a stand-in Eventor) and never sends the API key, since the address comes from an organiser's upload.
+function isEventorAddress(url) {
+  try {
+    const { protocol, host, hostname } = new URL(url);
+    return (protocol === 'https:' && (hostname === 'orientering.se' || hostname.endsWith('.orientering.se'))) || host === new URL(baseUrl).host;
+  } catch {
+    return false;
+  }
+}
+
+async function getSummary(url) {
+  if (!isEventorAddress(url)) throw new Error(`not an Eventor address: ${url}`);
+  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const text = (await response.text()).replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+  if (text.length > summaryMaxChars) throw new Error(`longer than ${summaryMaxChars} characters`);
+  if (text.includes('\0') || /<html[\s>]/i.test(text)) throw new Error('not a plain text file');
+  return text.endsWith('\n') ? text : `${text}\n`;
+}
+
 // True when every main class with a finished runner has points.
 function readHasPoints(xml) {
   const classes = xml.split('<ClassResult').slice(1);
@@ -109,6 +154,7 @@ const state = await readJson(stateFile, {});
 let fetched = 0;
 let failed = 0;
 
+const toFetch = [];
 for (const [season, stages] of Object.entries(seasons)) {
   if (onlySeason && season !== onlySeason) continue;
   for (const { stage, eventId } of stages) {
@@ -124,50 +170,97 @@ for (const [season, stages] of Object.entries(seasons)) {
       console.log(`${label}: not run yet (${known.date}), fetched with --upcoming`);
       continue;
     }
+    toFetch.push({ season, stage, eventId, label, known });
+  }
+}
 
-    const dir = path.join(eventorDir, season, String(eventId));
-    try {
-      const eventXml = await getXml(`/event/${eventId}`, 'EventId').catch((error) => {
-        if (error.message.startsWith('no <EventId>')) {
-          console.error(`${label}: Eventor has no event ${eventId}. Check resources/seasons.json.`);
-          process.exit(1);
-        }
-        throw error;
-      });
-      await sleep(pauseMs);
-      const event = readEvent(eventXml);
-      const eventChanged = await writeIfChanged(path.join(dir, 'event.xml'), eventXml);
+// One call for the documents of every stage fetched in this run; null when Eventor didn't answer.
+let documentsXml = null;
+if (toFetch.length) {
+  try {
+    documentsXml = await getXml(`/events/documents?eventIds=${toFetch.map(({ eventId }) => eventId).join(',')}`, 'DocumentList');
+    await sleep(pauseMs);
+  } catch (error) {
+    console.warn(`Documents: Eventor did not answer properly (${error.message}); keeping the saved files`);
+  }
+}
 
-      let resultsXml = '';
-      let resultsChanged = false;
-      let hasPoints = false;
-      if (event.date && event.date <= today) {
-        resultsXml = await getXml(`/results/event?eventId=${eventId}`, 'ResultList');
-        await sleep(pauseMs);
-        resultsChanged = await writeIfChanged(path.join(dir, 'results.xml'), resultsXml);
-        hasPoints = readHasPoints(resultsXml);
+for (const { season, stage, eventId, label, known } of toFetch) {
+  const dir = path.join(eventorDir, season, String(eventId));
+  try {
+    const eventXml = await getXml(`/event/${eventId}`, 'EventId').catch((error) => {
+      if (error.message.startsWith('no <EventId>')) {
+        console.error(`${label}: Eventor has no event ${eventId}. Check resources/seasons.json.`);
+        process.exit(1);
       }
-      fetched++;
+      throw error;
+    });
+    await sleep(pauseMs);
+    const event = readEvent(eventXml);
+    const eventChanged = await writeIfChanged(path.join(dir, 'event.xml'), eventXml);
 
-      const lastChanged = readLastModified(eventXml, resultsXml) ?? today;
-      const finished =
-        event.official &&
-        hasPoints &&
-        daysBetween(event.date, today) >= settleDays &&
-        daysBetween(lastChanged, today) >= settleDays;
-
-      state[eventId] = { season, stage, date: event.date, organiser: event.organiser, official: event.official, hasPoints, lastChanged, finished };
-
-      const notes = [
-        eventChanged || resultsChanged ? 'changed' : 'unchanged',
-        event.date > today ? 'not run yet' : hasPoints ? 'points in' : 'no points yet',
-        finished ? 'now finished' : null,
-      ].filter(Boolean);
-      console.log(`${label} ${event.organiser ?? ''}: ${notes.join(', ')}`);
-    } catch (error) {
-      failed++;
-      console.warn(`${label}: Eventor did not answer properly (${error.message}); keeping the saved files`);
+    let resultsXml = '';
+    let resultsChanged = false;
+    let hasPoints = false;
+    if (event.date && event.date <= today) {
+      resultsXml = await getXml(`/results/event?eventId=${eventId}`, 'ResultList');
+      await sleep(pauseMs);
+      resultsChanged = await writeIfChanged(path.join(dir, 'results.xml'), resultsXml);
+      hasPoints = readHasPoints(resultsXml);
     }
+    fetched++;
+
+    const documentsFile = path.join(dir, 'documents.xml');
+    const summaryFile = path.join(dir, 'summary.txt');
+    let documentsChanged = false;
+    let summary = known.summary ?? null;
+    let summaryNote = null;
+    if (documentsXml !== null) {
+      const ownXml = stageDocuments(documentsXml, eventId);
+      documentsChanged = await writeIfChanged(documentsFile, ownXml);
+      const summaryDoc = readDocuments(ownXml)
+        .filter((doc) => summaryPattern.test(doc.fileName))
+        .sort((a, b) => (a.modifyDate ?? '').localeCompare(b.modifyDate ?? ''))
+        .at(-1);
+      if (!summaryDoc) {
+        if (existsSync(summaryFile)) {
+          await rm(summaryFile);
+          summaryNote = 'summary removed';
+        }
+        summary = null;
+      } else if (summaryDoc.modifyDate !== known.summary || !existsSync(summaryFile) || force) {
+        try {
+          const text = await getSummary(summaryDoc.url);
+          await sleep(pauseMs);
+          if (await writeIfChanged(summaryFile, text)) summaryNote = 'summary saved';
+          summary = summaryDoc.modifyDate;
+        } catch (error) {
+          summaryNote = `summary not fetched (${error.message})`;
+        }
+      }
+    }
+
+    const savedDocumentsXml = existsSync(documentsFile) ? await readFile(documentsFile, 'utf8') : '';
+    const documentDates = readDocuments(savedDocumentsXml).map((doc) => doc.modifyDate?.slice(0, 10)).filter(Boolean);
+    const lastChanged = [readLastModified(eventXml, resultsXml), ...documentDates].filter(Boolean).sort().at(-1) ?? today;
+    const finished =
+      event.official &&
+      hasPoints &&
+      daysBetween(event.date, today) >= settleDays &&
+      daysBetween(lastChanged, today) >= settleDays;
+
+    state[eventId] = { season, stage, date: event.date, organiser: event.organiser, official: event.official, hasPoints, summary, lastChanged, finished };
+
+    const notes = [
+      eventChanged || resultsChanged || documentsChanged ? 'changed' : 'unchanged',
+      event.date > today ? 'not run yet' : hasPoints ? 'points in' : 'no points yet',
+      summaryNote,
+      finished ? 'now finished' : null,
+    ].filter(Boolean);
+    console.log(`${label} ${event.organiser ?? ''}: ${notes.join(', ')}`);
+  } catch (error) {
+    failed++;
+    console.warn(`${label}: Eventor did not answer properly (${error.message}); keeping the saved files`);
   }
 }
 
