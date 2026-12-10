@@ -76,6 +76,7 @@
     "organiser": "Eslövs FK",
     "official": false,
     "hasPoints": false,
+    "summary": null,
     "lastChanged": "2026-11-21",
     "finished": false
   },
@@ -86,6 +87,7 @@
     "organiser": "Lunds OK",
     "official": false,
     "hasPoints": false,
+    "summary": null,
     "lastChanged": "2026-12-01",
     "finished": false
   },
@@ -96,6 +98,7 @@
     "organiser": "Ringsjö OK",
     "official": false,
     "hasPoints": false,
+    "summary": null,
     "lastChanged": "2026-12-04",
     "finished": false
   },
@@ -106,6 +109,7 @@
     "organiser": "OK Kontinent",
     "official": false,
     "hasPoints": false,
+    "summary": null,
     "lastChanged": "2026-12-08",
     "finished": false
   }
