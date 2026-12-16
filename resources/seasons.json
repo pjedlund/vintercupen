@@ -12,6 +12,7 @@
     { "stage": "E1", "eventId": 61526 },
     { "stage": "E2", "eventId": 61554 },
     { "stage": "E4", "eventId": 61373 },
-    { "stage": "E5", "eventId": 61589 }
+    { "stage": "E5", "eventId": 61589 },
+    { "stage": "E6", "eventId": 61606 }
   ]
 }
